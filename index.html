@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정통 오목 - 19x19</title>
+    <meta name="description" content="19x19 바둑판에서 즐기는 오목 게임">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="menu-panel">
+            <h1>오목 (五目)</h1>
+            <p>19x19 바둑판 대국</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button id="start-single-btn" class="primary-btn">혼자하기 (vs AI)</button>
+                <button id="start-multi-btn" class="primary-btn" style="background: #4a6fa5;">둘이하기 (1 vs 1)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-layout">
+            <!-- Board Section -->
+            <div class="board-container">
+                <div id="board" class="baduk-board"></div>
+            </div>
+            
+            <!-- Game Info Section -->
+            <div class="info-panel">
+                <h2>대국 정보</h2>
+                <div class="info-box">
+                    <div class="info-item">
+                        <span class="info-label">현재 차례:</span>
+                        <span id="turn-indicator" class="info-value black-turn">흑 (당신)</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">진행 수수:</span>
+                        <span id="turn-count" class="info-value">0 수</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">마지막 수:</span>
+                        <span id="last-move" class="info-value">-</span>
+                    </div>
+                </div>
+                <button id="restart-btn" class="secondary-btn">기권 / 다시 시작</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="screen">
+        <div class="menu-panel">
+            <h1 id="result-message">승리!</h1>
+            <p id="result-detail">흑 불계승</p>
+            <button id="play-again-btn" class="primary-btn">다시 대국하기</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

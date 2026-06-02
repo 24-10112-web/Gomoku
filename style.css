@@ -1,0 +1,302 @@
+:root {
+    --bg-color: #f4ece4;
+    --board-wood: #dcb35c;
+    --board-line: #000000;
+    --panel-bg: #ffffff;
+    --text-main: #333333;
+    --stone-black: #111111;
+    --stone-white: #fcfcfc;
+    
+    /* 19x19 board sizing */
+    --cell-size: 32px;
+    --stone-size: 30px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: all;
+    z-index: 10;
+}
+
+/* Menu Panels (Intro / Result) */
+.menu-panel {
+    background: var(--panel-bg);
+    padding: 3rem 4rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    border: 1px solid #e0e0e0;
+}
+
+.menu-panel h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+    color: #222;
+}
+
+.menu-panel p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    color: #666;
+}
+
+button {
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.primary-btn {
+    background: #333;
+    color: #fff;
+    padding: 1rem 3rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.primary-btn:hover { background: #555; }
+
+.secondary-btn {
+    background: #e0e0e0;
+    color: #333;
+    padding: 0.8rem 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    width: 100%;
+    margin-top: 1rem;
+}
+.secondary-btn:hover { background: #ccc; }
+
+/* Game Layout */
+.game-layout {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Board Styling */
+.board-container {
+    padding: 1rem;
+    background-color: #c9a352; /* Slightly darker edge */
+    border-radius: 8px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2), inset 0 2px 5px rgba(255,255,255,0.2);
+}
+
+.baduk-board {
+    display: grid;
+    grid-template-columns: repeat(19, var(--cell-size));
+    grid-template-rows: repeat(19, var(--cell-size));
+    background-color: var(--board-wood);
+    border: 2px solid var(--board-line);
+    position: relative;
+}
+
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    position: relative;
+    cursor: pointer;
+}
+
+/* Grid lines for intersections */
+.cell::before, .cell::after {
+    content: '';
+    position: absolute;
+    background-color: var(--board-line);
+    z-index: 1;
+}
+
+/* Horizontal line */
+.cell::before {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+/* Vertical line */
+.cell::after {
+    left: 50%;
+    top: 0;
+    height: 100%;
+    width: 1px;
+    transform: translateX(-50%);
+}
+
+/* Edge corrections */
+.cell[data-row="0"]::after { top: 50%; height: 50%; }
+.cell[data-row="18"]::after { height: 50%; }
+.cell[data-col="0"]::before { left: 50%; width: 50%; }
+.cell[data-col="18"]::before { width: 50%; }
+
+/* Hoshi (Star points) on a 19x19 board */
+.cell.hoshi::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: var(--board-line);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+
+/* Hover marker */
+.cell:hover .ghost-stone {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--stone-size);
+    height: var(--stone-size);
+    border-radius: 50%;
+    background-color: rgba(0,0,0,0.3);
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Stones */
+.stone {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--stone-size);
+    height: var(--stone-size);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+}
+
+.stone.black {
+    background: radial-gradient(circle at 30% 30%, #555 0%, #111 60%, #000 100%);
+}
+
+.stone.white {
+    background: radial-gradient(circle at 30% 30%, #fff 0%, #eee 60%, #ccc 100%);
+}
+
+.stone.last-move::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+.stone.black.last-move::after { background-color: #fff; }
+.stone.white.last-move::after { background-color: #d13030; }
+
+.stone.winning {
+    box-shadow: 0 0 15px 5px rgba(255, 0, 0, 0.7);
+}
+
+/* Info Panel */
+.info-panel {
+    background: var(--panel-bg);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    width: 280px;
+    border: 1px solid #e0e0e0;
+}
+
+.info-panel h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #333;
+    padding-bottom: 0.5rem;
+}
+
+.info-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+}
+
+.info-label {
+    color: #777;
+    font-size: 1rem;
+}
+
+.info-value {
+    font-weight: 700;
+}
+
+.black-turn { color: #000; }
+.white-turn { color: #888; }
+
+/* Responsive */
+@media (max-width: 950px) {
+    .game-layout {
+        flex-direction: column;
+        align-items: center;
+    }
+    :root {
+        --cell-size: 18px;
+        --stone-size: 16px;
+    }
+    .info-panel {
+        width: 100%;
+        max-width: 400px;
+    }
+}
+@media (min-width: 951px) and (max-width: 1200px) {
+    :root {
+        --cell-size: 24px;
+        --stone-size: 22px;
+    }
+}
